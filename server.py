@@ -64,41 +64,18 @@ def book(competition,club):
 
 @app.route('/purchasePlaces', methods=['POST'])
 def purchasePlaces():
-    competition_name = request.form['competition']
-    club_name = request.form['club']
+    competition = [c for c in competitions if c['name'] == request.form['competition']][0]
+    club = [c for c in clubs if c['name'] == request.form['club']][0]
     placesRequired = int(request.form['places'])
 
-    found_competition = next((c for c in competitions if c['name'] == competition_name), None)
-    found_club = next((c for c in clubs if c['name'] == club_name), None)
+    if placesRequired > int(competition['numberOfPlaces']):
+        flash("Erreur : pas assez de places disponibles")
+        return render_template('welcome.html', club=club, competitions=competitions)
 
-    if found_competition and found_club:
-        # Check if the club has enough points to purchase the required number of places
-        if int(found_club['points']) >= placesRequired:
-            # Check if the club has already reserved more than 12 places in the competition
-            if int(found_club.get('numberOfPlacesReserved', 0)) + placesRequired <= 12:
-                # Reduce the number of places available in the competition
-                found_competition['numberOfPlaces'] = int(found_competition['numberOfPlaces']) - placesRequired
-                
-                # Reduce the number of points of the club
-                found_club['points'] = int(found_club['points']) - placesRequired
-                
-                # Increment the number of places reserved by the club
-                found_club['numberOfPlacesReserved'] = int(found_club.get('numberOfPlacesReserved', 0)) + placesRequired
-                
-                # Update the JSON files with the modifications
-                updateCompetitionsJSON(competitions)
-                updateClubsJSON(clubs)
+    competition['numberOfPlaces'] = int(competition['numberOfPlaces']) - placesRequired
+    flash('Great - booking complete!')
+    return render_template('welcome.html', club=club, competitions=competitions)
 
-                return render_template('welcome.html', club=found_club, competitions=competitions, updated_competition=found_competition)
-            else:
-                flash('The club has already reserved the maximum number of places (12) for this competition')
-                return render_template('welcome.html', club=found_club, competitions=competitions)
-        else:
-            flash('The club does not have enough points to purchase the required number of places')
-            return render_template('welcome.html', club=found_club, competitions=competitions)
-    else:
-        flash('Competition or club not found')
-        return render_template('welcome.html', club=None, competitions=competitions)
 
 
 # TODO: Add route for points display
