@@ -43,17 +43,26 @@ def book(competition,club):
         return render_template('booking.html',club=foundClub,competition=foundCompetition)
     else:
         flash("Something went wrong-please try again")
-        # return render_template('welcome.html', club=club, competitions=competitions)
+        return render_template('welcome.html', club=club, competitions=competitions)
 
 
 @app.route('/purchasePlaces',methods=['POST'])
 def purchasePlaces():
-    competition = [c for c in competitions if c['name'] == request.form['competition']][0]
-    club = [c for c in clubs if c['name'] == request.form['club']][0]
+    competition_name = request.form['competition']
+    club_name = request.form['club']
     placesRequired = int(request.form['places'])
-    competition['numberOfPlaces'] = int(competition['numberOfPlaces'])-placesRequired
-    flash('Great-booking complete!')
-    return render_template('welcome.html', club=club, competitions=competitions)
+    
+    found_competition = next((c for c in competitions if c['name'] == competition_name), None)
+    found_club = next((c for c in clubs if c['name'] == club_name), None)
+    
+    if found_competition and found_club:
+        competition_copy = found_competition.copy()
+        competition_copy['numberOfPlaces'] = int(competition_copy['numberOfPlaces']) - placesRequired
+        
+        return render_template('welcome.html', club=found_club, competitions=competitions, updated_competition=competition_copy)
+    else:
+        flash('Something went wrong-please try again')
+        return render_template('welcome.html', club=None, competitions=competitions)
 
 
 # TODO: Add route for points display
