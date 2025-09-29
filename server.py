@@ -26,9 +26,14 @@ def index():
 
 @app.route('/showSummary',methods=['POST'])
 def showSummary():
-    club = [club for club in clubs if club['email'] == request.form['email']][0]
-    return render_template('welcome.html',club=club,competitions=competitions)
-
+    email = request.form['email']  
+    club_filtred = [club for club in clubs if club['email'] == request.form['email']]
+    if club_filtred:
+        club = club_filtred[0]
+        return render_template('welcome.html',club=club,competitions=competitions)
+    else:
+        flash("Erreur de loggin - veuillez réessayer")
+        return render_template('welcome.html',club=None,competitions=competitions)
 
 @app.route('/book/<competition>/<club>')
 def book(competition,club):
@@ -38,7 +43,7 @@ def book(competition,club):
         return render_template('booking.html',club=foundClub,competition=foundCompetition)
     else:
         flash("Something went wrong-please try again")
-        return render_template('welcome.html', club=club, competitions=competitions)
+        # return render_template('welcome.html', club=club, competitions=competitions)
 
 
 @app.route('/purchasePlaces',methods=['POST'])
@@ -57,3 +62,7 @@ def purchasePlaces():
 @app.route('/logout')
 def logout():
     return redirect(url_for('index'))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
