@@ -76,6 +76,11 @@ def purchasePlaces():
     flash('Great - booking complete!')
     return render_template('welcome.html', club=club, competitions=competitions)
 
+        if placesRequired > 12:
+        flash("Erreur : vous ne pouvez pas réserver plus de 12 places pour une compétition")
+        return render_template('welcome.html', club=club, competitions=competitions)
+
+
 
 
 # TODO: Add route for points display
