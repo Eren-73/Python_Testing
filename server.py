@@ -72,34 +72,42 @@ def purchasePlaces():
     found_club = next((c for c in clubs if c['name'] == club_name), None)
 
     if found_competition and found_club:
-        # Check if the club has enough points to purchase the required number of places
-        if int(found_club['points']) >= placesRequired:
-            # Check if the club has already reserved more than 12 places in the competition
-            if int(found_club.get('numberOfPlacesReserved', 0)) + placesRequired <= 12:
-                # Reduce the number of places available in the competition
-                found_competition['numberOfPlaces'] = int(found_competition['numberOfPlaces']) - placesRequired
-                
-                # Reduce the number of points of the club
-                found_club['points'] = int(found_club['points']) - placesRequired
-                
-                # Increment the number of places reserved by the club
-                found_club['numberOfPlacesReserved'] = int(found_club.get('numberOfPlacesReserved', 0)) + placesRequired
-                
-                # Update the JSON files with the modifications
-                updateCompetitionsJSON(competitions)
-                updateClubsJSON(clubs)
+        # Vérifier si le club a assez de points pour réserver
+        if placesRequired > int(found_club['points']):
+            flash("Erreur : pas assez de points pour réserver ces places")
+            return render_template('welcome.html', club=found_club, competitions=competitions)
 
-                return render_template('welcome.html', club=found_club, competitions=competitions, updated_competition=found_competition)
-            else:
-                flash('The club has already reserved the maximum number of places (12) for this competition')
+        # Vérifier si le club ne dépasse pas 12 réservations
+        if int(found_club.get('numberOfPlacesReserved', 0)) + placesRequired <= 12:
+            # Vérifier si la compétition a assez de places
+            if placesRequired > int(found_competition['numberOfPlaces']):
+                flash("Erreur : pas assez de places disponibles dans cette compétition")
                 return render_template('welcome.html', club=found_club, competitions=competitions)
+
+            # Mise à jour du nombre de places dans la compétition
+            found_competition['numberOfPlaces'] = int(found_competition['numberOfPlaces']) - placesRequired
+
+            # Mise à jour des points du club
+            found_club['points'] = int(found_club['points']) - placesRequired
+
+            # Mise à jour du nombre de places réservées par le club
+            found_club['numberOfPlacesReserved'] = int(found_club.get('numberOfPlacesReserved', 0)) + placesRequired
+
+            # Sauvegarde dans les JSON (si tu as les fonctions updateCompetitionsJSON et updateClubsJSON)
+            updateCompetitionsJSON(competitions)
+            updateClubsJSON(clubs)
+
+            flash("Great - booking complete!")
+            return render_template('welcome.html', club=found_club, competitions=competitions, updated_competition=found_competition)
         else:
-            flash('The club does not have enough points to purchase the required number of places')
+            flash('Erreur : ce club a déjà réservé le maximum de 12 places pour cette compétition')
             return render_template('welcome.html', club=found_club, competitions=competitions)
     else:
-        flash('Competition or club not found')
+        flash('Erreur : compétition ou club introuvable')
         return render_template('welcome.html', club=None, competitions=competitions)
 
+        
+    
 
 # TODO: Add route for points display
 
