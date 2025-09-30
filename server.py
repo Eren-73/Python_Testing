@@ -1,6 +1,7 @@
 import json
-from flask import Flask,render_template,request,redirect,flash,url_for
+from flask import Flask,render_template,request,redirect,flash,url_for,session
 from datetime  import datetime
+
 
 def loadClubs():
     with open('clubs.json') as c:
@@ -135,6 +136,7 @@ def points():
 
 @app.route('/logout')
 def logout():
+    session.clear()
     return redirect(url_for('index'))
 
 
