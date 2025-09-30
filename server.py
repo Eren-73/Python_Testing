@@ -1,6 +1,6 @@
 import json
 from flask import Flask,render_template,request,redirect,flash,url_for
-
+feom date import datetime
 
 def loadClubs():
     with open('clubs.json') as c:
@@ -72,6 +72,12 @@ def purchasePlaces():
     found_club = next((c for c in clubs if c['name'] == club_name), None)
 
     if found_competition and found_club:
+        # Vérifier si la compétition n'est pas déjà terminée
+        competition_date = datetime.strptime(found_competition['date'], "%Y-%m-%d %H:%M:%S")
+        if competition_date < datetime.now():
+            flash("Erreur : cette compétition est déjà terminée")
+            return render_template('welcome.html', club=found_club, competitions=competitions)
+
         # Vérifier si le club a assez de points pour réserver
         if placesRequired > int(found_club['points']):
             flash("Erreur : pas assez de points pour réserver ces places")
@@ -105,6 +111,7 @@ def purchasePlaces():
     else:
         flash('Erreur : compétition ou club introuvable')
         return render_template('welcome.html', club=None, competitions=competitions)
+
 
         
     
