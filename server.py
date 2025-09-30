@@ -67,7 +67,18 @@ def book(competition, club):
 def purchasePlaces():
     competition_name = request.form['competition']
     club_name = request.form['club']
-    placesRequired = int(request.form['places'])
+
+    # ✅ Validation de la saisie utilisateur
+    try:
+        placesRequired = int(request.form['places'])
+        if placesRequired <= 0:
+            flash("Erreur : nombre de places invalide")
+            found_club = next((c for c in clubs if c['name'] == club_name), None)
+            return render_template('welcome.html', club=found_club, competitions=competitions)
+    except ValueError:
+        flash("Erreur : saisie invalide")
+        found_club = next((c for c in clubs if c['name'] == club_name), None)
+        return render_template('welcome.html', club=found_club, competitions=competitions)
 
     found_competition = next((c for c in competitions if c['name'] == competition_name), None)
     found_club = next((c for c in clubs if c['name'] == club_name), None)
@@ -112,7 +123,6 @@ def purchasePlaces():
     else:
         flash('Erreur : compétition ou club introuvable')
         return render_template('welcome.html', club=None, competitions=competitions)
-
 
 @app.route('/points')
 def points():
