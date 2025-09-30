@@ -1,6 +1,6 @@
 import json
 from flask import Flask,render_template,request,redirect,flash,url_for
-feom date import datetime
+from datetime  import datetime
 
 def loadClubs():
     with open('clubs.json') as c:
@@ -113,7 +113,10 @@ def purchasePlaces():
         return render_template('welcome.html', club=None, competitions=competitions)
 
 
-        
+@app.route('/points')
+def points():
+    return render_template('points.html', clubs=clubs)
+      
     
 
 # TODO: Add route for points display
