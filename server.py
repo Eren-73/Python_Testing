@@ -15,19 +15,15 @@ def loadCompetitions():
          return listOfCompetitions
 
 
-def updateCompetitionsJSON(competitions):
-    with open('competitions.json', 'r') as comps:
-        old_competitions = json.load(comps)['competitions']
-    old_competitions.extend(competitions)
-    with open('competitions.json', 'w') as comps:
-        json.dump({'competitions': old_competitions}, comps)
-
 def updateClubsJSON(clubs):
-    with open('clubs.json', 'r') as c:
-        old_clubs = json.load(c)['clubs']
-    old_clubs.extend(clubs)
     with open('clubs.json', 'w') as c:
-        json.dump({'clubs': old_clubs}, c)
+        json.dump({'clubs': clubs}, c)
+
+def updateCompetitionsJSON(competitions):
+    with open('competitions.json', 'w') as comps:
+        json.dump({'competitions': competitions}, comps)
+
+
 
 
 app = Flask(__name__)
